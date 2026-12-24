@@ -1,0 +1,5 @@
+.DS_Store
+DerivedData/
+*.xcuserstate
+Raweditor.xcodeproj/xcuserdata/
+Raweditor.xcodeproj/project.xcworkspace/xcuserdata/

@@ -18,7 +18,7 @@ final class EditorViewModel: ObservableObject {
 
     private var generation = 0
 
-    func load(selection: PhotosPickerItem) async {
+    func load(selection: PhotosUI.PhotosPickerItem) async {
         do {
             let loaded = try await ImageLoader.load(from: selection)
             settings = AdjustmentSettings()

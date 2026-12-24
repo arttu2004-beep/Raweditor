@@ -1,3 +1,4 @@
+import Foundation
 import CoreImage
 import UIKit
 
@@ -56,17 +57,17 @@ enum ImageProcessor {
 
     private static func applyTemperatureAndTint(to image: CIImage, settings: AdjustmentSettings) -> CIImage {
         guard let filter = CIFilter(name: "CITemperatureAndTint") else { return image }
-        filter.setValue(image, forKey: kCIInputImageKey)
-        filter.setValue(settings.temperature, forKey: kCIInputTemperatureKey)
-        filter.setValue(settings.tint, forKey: kCIInputTintKey)
+        filter.setValue(image, forKey: "inputImage")
+        filter.setValue(NSNumber(value: settings.temperature), forKey: "inputTemperature")
+        filter.setValue(NSNumber(value: settings.tint), forKey: "inputTint")
         return filter.outputImage ?? image
     }
 
     private static func applyColorControls(to image: CIImage, settings: AdjustmentSettings) -> CIImage {
         guard let filter = CIFilter(name: "CIColorControls") else { return image }
-        filter.setValue(image, forKey: kCIInputImageKey)
-        filter.setValue(settings.contrast, forKey: kCIInputContrastKey)
-        filter.setValue(settings.saturation, forKey: kCIInputSaturationKey)
+        filter.setValue(image, forKey: "inputImage")
+        filter.setValue(NSNumber(value: settings.contrast), forKey: "inputContrast")
+        filter.setValue(NSNumber(value: settings.saturation), forKey: "inputSaturation")
         return filter.outputImage ?? image
     }
 
@@ -75,22 +76,21 @@ enum ImageProcessor {
             exposureEV: settings.exposure,
             blackParameter: settings.blackLevel
         )
-        let translation = -adjustment.black * adjustment.scale
-        let matrix = CIColorMatrix()
-        matrix.rVector = CIVector(x: adjustment.scale, y: 0, z: 0, t: translation)
-        matrix.gVector = CIVector(x: 0, y: adjustment.scale, z: 0, t: translation)
-        matrix.bVector = CIVector(x: 0, y: 0, z: adjustment.scale, t: translation)
-        matrix.aVector = CIVector(x: 0, y: 0, z: 0, t: 1)
+        let scale = CGFloat(adjustment.scale)
+        let translation = CGFloat(-adjustment.black * adjustment.scale)
         guard let filter = CIFilter(name: "CIColorMatrix") else { return image }
-        filter.setValue(matrix, forKey: kCIInputMatrixKey)
-        filter.setValue(image, forKey: kCIInputImageKey)
+        filter.setValue(image, forKey: "inputImage")
+        filter.setValue(CIVector(x: scale, y: 0, z: 0, w: translation), forKey: "inputRVector")
+        filter.setValue(CIVector(x: 0, y: scale, z: 0, w: translation), forKey: "inputGVector")
+        filter.setValue(CIVector(x: 0, y: 0, z: scale, w: translation), forKey: "inputBVector")
+        filter.setValue(CIVector(x: 0, y: 0, z: 0, w: 1), forKey: "inputAVector")
         return filter.outputImage ?? image
     }
 
     private static func applySharpening(to image: CIImage, settings: AdjustmentSettings) -> CIImage {
         guard let filter = CIFilter(name: "CISharpenLuminance") else { return image }
-        filter.setValue(image, forKey: kCIInputImageKey)
-        filter.setValue(settings.sharpness, forKey: kCIInputSharpnessKey)
+        filter.setValue(image, forKey: "inputImage")
+        filter.setValue(NSNumber(value: settings.sharpness), forKey: "inputSharpness")
         return filter.outputImage ?? image
     }
 

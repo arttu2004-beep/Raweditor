@@ -3,7 +3,7 @@ import PhotosUI
 
 struct ContentView: View {
     @StateObject private var viewModel = EditorViewModel()
-    @State private var selection: PhotosPickerItem?
+    @State private var selection: PhotosUI.PhotosPickerItem?
 
     var body: some View {
         NavigationStack {
